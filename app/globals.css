@@ -1,26 +1,222 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-inter), monospace;
+  --font-heading: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
+:root {
+  /* Shadcn Base Tokens */
+  --background: #f8f9fb;
+  --foreground: #1e242c;
+  --card: #ffffff;
+  --card-foreground: #1e242c;
+  --popover: #ffffff;
+  --popover-foreground: #1e242c;
+  --primary: #109d6f;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f8;
+  --secondary-foreground: #1e242c;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --accent: #e7f6f0;
+  --accent-foreground: #0d8a5e;
+  --destructive: #df3b3b;
+  --border: #eceef2;
+  --input: #e2e6ec;
+  --ring: #109d6f;
+  --chart-1: #1db14e;
+  --chart-2: #6d4aff;
+  --chart-3: #df536b;
+  --chart-4: #cf7004;
+  --chart-5: #323438;
+  --radius: 0.625rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #4b5563;
+  --sidebar-primary: #109d6f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e7f6f0;
+  --sidebar-accent-foreground: #0d8a5e;
+  --sidebar-border: #eceef2;
+  --sidebar-ring: #109d6f;
+
+  /* Centralized Font Size Scale (strictly 10px - 18px) */
+  --fs-xxs: 10px;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-l: 15px;
+  --fs-xl: 18px;
+
+  /* Centralized Taurus Theme Colors */
+  --color-canvas: #f8f9fb;
+  --color-surface-card: #ffffff;
+  --color-surface-tile: #eff3f6;
+  --color-surface-tile-hover: #e7edf2;
+  --color-sidebar-footer: #f8fafc;
+  --color-segmented-track: #f3f4f6;
+  --color-border-subtle: #eceef2;
+  --color-border-input: #e2e6ec;
+
+  --color-text-primary: #1e242c;
+  --color-text-secondary: #4b5563;
+  --color-text-muted: #6b7280;
+  --color-text-subtle: #9ca3af;
+  --color-text-inverse: #ffffff;
+
+  --color-brand-primary: #109d6f;
+  --color-brand-primary-hover: #0d875f;
+  --color-brand-tint: #e7f6f0;
+  --color-brand-text: #0d8a5e;
+
+  --color-dark-pill: #323438;
+  --color-dark-pill-hover: #232528;
+
+  --color-status-holiday: #cf7004;
+  --color-status-woff-bg: #eceff3;
+  --color-status-woff-text: #4b5563;
+  --color-status-working: #1db14e;
+  --color-status-wfh: #6d4aff;
+  --color-status-leave: #df536b;
+  --color-status-not-in-yet-bg: #a9b7c4;
+  --color-status-not-in-yet-text: #1e242c;
+  --color-status-in: #1cb54e;
+  --color-status-out: #df3b3b;
+
+  --color-badge-clockin-bg: #e7f6f0;
+  --color-badge-clockin-text: #0d8a5e;
+  --color-badge-worked-bg: #e8eeff;
+  --color-badge-worked-text: #3b5bdb;
+  --color-badge-clockout-bg: #f1f3f7;
+  --color-badge-clockout-text: #4b5563;
+}
+
+/* Responsive scaling for 2xl screens (1536px+) while keeping all sizes 10px - 18px */
+@media (min-width: 1536px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --fs-xxs: 10.5px;
+    --fs-xs: 11.5px;
+    --fs-sm: 12.5px;
+    --fs-md: 14px;
+    --fs-l: 16px;
+    --fs-xl: 18px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+  }
+  html {
+    font-family: var(--font-sans);
+  }
+}
+
+/* Tokenized Typography Classes (unlayered so they override library defaults cleanly) */
+.text-token-xxs {
+  font-size: var(--fs-xxs);
+  line-height: 1.35;
+}
+.text-token-xs {
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+.text-token-sm {
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+.text-token-md {
+  font-size: var(--fs-md);
+  line-height: 1.45;
+}
+.text-token-l {
+  font-size: var(--fs-l);
+  line-height: 1.4;
+}
+.text-token-xl {
+  font-size: var(--fs-xl);
+  line-height: 1.2;
+}
+
+/* Subtle Sidebar & Panel Scrollbar (Modern Web Guidance) */
+.taurus-scroll {
+  --scrollbar-thumb: #d1d5db;
+  --scrollbar-track: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+@supports not (scrollbar-color: auto) {
+  .taurus-scroll {
+    scrollbar-width: auto;
+  }
+  .taurus-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .taurus-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+  .taurus-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
