@@ -22,7 +22,9 @@ import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -47,6 +49,17 @@ const MONTH_JUMP_TARGETS: Record<(typeof SCHEDULE_MONTHS)[number], string> = {
   "September, 2026": "2026-09-30",
   "October, 2026": "2026-10-31",
   "November, 2026": TODAY_ID,
+};
+
+const DEPARTMENT_SELECT_ITEMS = DEPARTMENTS.map((dept) => ({
+  value: dept.id,
+  label: dept.label,
+}));
+
+const DEPARTMENT_ACCENTS: Record<string, string> = {
+  "gxi-developer": themeConfig.colors.brand.primary,
+  "gxi-design": themeConfig.colors.status.wfh,
+  "gxi-qa": themeConfig.colors.status.holidayBg,
 };
 
 export function RightSchedulePanel() {
@@ -257,6 +270,7 @@ export function RightSchedulePanel() {
           </h2>
 
           <Select
+            items={DEPARTMENT_SELECT_ITEMS}
             value={selectedDeptId}
             onValueChange={(value) => {
               if (value) setSelectedDeptId(value);
@@ -264,24 +278,79 @@ export function RightSchedulePanel() {
           >
             <SelectTrigger
               aria-label="Select department"
-              className={`h-8 rounded-xl border bg-white px-3 font-medium shadow-none ${themeConfig.fontSize.sm.className}`}
+              className={`h-8 cursor-pointer gap-1.5 rounded-xl border border-[var(--color-border-input)] bg-white px-2.5 font-medium shadow-none transition-all hover:border-[#cbd5e1] hover:bg-[#f8f9fb] focus-visible:border-[var(--color-brand-primary)]/50 focus-visible:ring-2 focus-visible:ring-[#109d6f]/15 data-popup-open:border-[var(--color-brand-primary)]/50 data-popup-open:bg-[#f8f9fb] data-popup-open:ring-2 data-popup-open:ring-[#109d6f]/15 ${themeConfig.fontSize.sm.className}`}
               style={{
-                borderColor: themeConfig.colors.border.input,
                 color: themeConfig.colors.text.primary,
               }}
             >
+              <span
+                className="size-1.5 shrink-0 rounded-full"
+                style={{
+                  backgroundColor:
+                    DEPARTMENT_ACCENTS[activeDepartment.id] ??
+                    themeConfig.colors.brand.primary,
+                }}
+                aria-hidden="true"
+              />
               <SelectValue />
             </SelectTrigger>
-            <SelectContent align="end">
-              {DEPARTMENTS.map((dept) => (
-                <SelectItem
-                  key={dept.id}
-                  value={dept.id}
-                  className={themeConfig.fontSize.sm.className}
+            <SelectContent
+              align="end"
+              side="bottom"
+              sideOffset={6}
+              alignItemWithTrigger={false}
+              className="w-auto min-w-[236px] rounded-xl border p-1.5 shadow-lg ring-0"
+              style={{
+                borderColor: themeConfig.colors.border.subtle,
+              }}
+            >
+              <SelectGroup className="p-0">
+                <SelectLabel
+                  className={`px-2 py-1 font-semibold tracking-wider uppercase ${themeConfig.fontSize.xxs.className}`}
+                  style={{ color: themeConfig.colors.text.muted }}
                 >
-                  {dept.label}
-                </SelectItem>
-              ))}
+                  Departments
+                </SelectLabel>
+                {DEPARTMENTS.map((dept) => {
+                  const isSelected = dept.id === selectedDeptId;
+                  const deptStats = getAttendanceForDate(
+                    selectedDayId,
+                    dept,
+                    "team"
+                  );
+                  const dotColor =
+                    DEPARTMENT_ACCENTS[dept.id] ??
+                    themeConfig.colors.brand.primary;
+
+                  return (
+                    <SelectItem
+                      key={dept.id}
+                      value={dept.id}
+                      className={`rounded-lg py-2 pr-8 pl-2 transition-colors data-selected:bg-[#e7f6f0]/55 data-selected:font-semibold [&_svg]:text-[var(--color-brand-primary)] ${themeConfig.fontSize.sm.className}`}
+                    >
+                      <span
+                        className="size-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: dotColor }}
+                        aria-hidden="true"
+                      />
+                      <span className="flex-1 truncate">{dept.label}</span>
+                      <span
+                        className={`ml-2 shrink-0 rounded-md px-1.5 py-0.5 font-medium tabular-nums ${themeConfig.fontSize.xxs.className}`}
+                        style={{
+                          backgroundColor: isSelected
+                            ? themeConfig.colors.brand.tint
+                            : themeConfig.colors.surface.tile,
+                          color: isSelected
+                            ? themeConfig.colors.brand.text
+                            : themeConfig.colors.text.muted,
+                        }}
+                      >
+                        {deptStats.working} in
+                      </span>
+                    </SelectItem>
+                  );
+                })}
+              </SelectGroup>
             </SelectContent>
           </Select>
         </div>

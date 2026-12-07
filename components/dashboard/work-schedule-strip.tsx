@@ -6,6 +6,9 @@ import {
   motion,
   useMotionValue,
   useMotionValueEvent,
+  useSpring,
+  useTransform,
+  useVelocity,
   type PanInfo,
 } from "motion/react";
 import { Badge } from "@/components/ui/badge";
@@ -45,6 +48,38 @@ export function WorkScheduleStrip({
   const [blockedBounceKey, setBlockedBounceKey] = useState<number>(0);
 
   const x = useMotionValue(0);
+  const blockedX = useMotionValue(0);
+
+  // Subtle scroll-reactive motion for the center green selector pill
+  const xVelocity = useVelocity(x);
+  const rawPillX = useTransform(xVelocity, [-1400, 0, 1400], [-5, 0, 5]);
+  const pillX = useSpring(rawPillX, {
+    stiffness: 220,
+    damping: 24,
+    mass: 0.65,
+  });
+  const absVelocity = useTransform(xVelocity, (v) => Math.min(Math.abs(v), 1400));
+  const rawPillScaleX = useTransform(absVelocity, [0, 1400], [1, 1.045]);
+  const rawPillScaleY = useTransform(absVelocity, [0, 1400], [1, 0.965]);
+  const pillScaleX = useSpring(rawPillScaleX, {
+    stiffness: 260,
+    damping: 26,
+    mass: 0.6,
+  });
+  const pillScaleY = useSpring(rawPillScaleY, {
+    stiffness: 260,
+    damping: 26,
+    mass: 0.6,
+  });
+
+  useEffect(() => {
+    if (blockedBounceKey === 0) return;
+    const controls = animate(blockedX, [0, -4, 2.5, 0], {
+      duration: 0.24,
+      ease: "easeOut",
+    });
+    return () => controls.stop();
+  }, [blockedBounceKey, blockedX]);
 
   useEffect(() => {
     lastCommittedIdRef.current = committedDayId;
@@ -248,17 +283,25 @@ export function WorkScheduleStrip({
       className="relative overflow-hidden select-none focus-visible:outline-none"
     >
       {/* Fixed Center Green Selector Pill */}
-      <motion.div
-        key={blockedBounceKey}
-        animate={blockedBounceKey > 0 ? { x: [0, -3, 2, 0] } : { x: 0 }}
-        transition={{ duration: 0.22 }}
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/2 z-0 h-[56px] -translate-x-1/2 rounded-xl shadow-xs 2xl:h-[60px]"
+        className="pointer-events-none absolute top-0 left-1/2 z-0 h-[56px] -translate-x-1/2 2xl:h-[60px]"
         style={{
           width: slotWidth ? `${slotWidth}px` : `calc(100% / ${VISIBLE_SLOTS})`,
-          backgroundColor: themeConfig.colors.brand.primary,
         }}
-      />
+      >
+        <motion.div style={{ x: blockedX }} className="h-full w-full">
+          <motion.div
+            className="h-full w-full rounded-xl shadow-xs will-change-transform"
+            style={{
+              x: pillX,
+              scaleX: pillScaleX,
+              scaleY: pillScaleY,
+              backgroundColor: themeConfig.colors.brand.primary,
+            }}
+          />
+        </motion.div>
+      </div>
 
       {/* Smooth Motion-Translated Date Track */}
       <motion.div
