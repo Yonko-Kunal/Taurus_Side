@@ -256,6 +256,9 @@ export function WorkScheduleStrip({
       Math.min(MAX_SELECTABLE_INDEX, Math.round(CENTER_SLOT - projectedX / slotWidth))
     );
     springToIndex(snappedIndex, true);
+    setTimeout(() => {
+      didDragRef.current = false;
+    }, 0);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -310,6 +313,9 @@ export function WorkScheduleStrip({
         dragConstraints={{ left: minX, right: maxX }}
         dragElastic={0.12}
         dragMomentum={false}
+        onPointerDown={() => {
+          didDragRef.current = false;
+        }}
         onDragStart={handleDragStart}
         onDrag={handleDrag}
         onDragEnd={handleDragEnd}
